@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Surprise 🌈</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(-45deg,#ff9a9e,#fad0c4,#a1c4fd,#c2e9fb);
+  background-size:400% 400%;
+  animation:bg 12s ease infinite;
+}
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* CENTER ALL PAGES */
+section{
+  display:none;
+  min-height:100vh;
+  padding:30px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+.active{display:flex}
+
+button{
+  padding:12px 26px;
+  border:none;
+  border-radius:25px;
+  background:#ff5c8a;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:15px;
+}
+input,textarea{
+  padding:12px;
+  border-radius:15px;
+  border:none;
+  width:260px;
+  margin-top:10px;
+  font-size:14px;
+  resize:none;
+}
+
+/* 🐶 TOOMY */
+#toomy{
+  position:fixed;
+  right:15px;
+  top:50%;
+  transform:translateY(-50%);
+  background:white;
+  border-radius:25px;
+  padding:16px;
+  width:190px;
+  text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,0.2);
+  z-index:999;
+}
+#toomy img{
+  width:100px;
+  animation:wiggle 2s infinite;
+}
+@keyframes wiggle{
+  0%,100%{transform:rotate(0deg)}
+  25%{transform:rotate(3deg)}
+  75%{transform:rotate(-3deg)}
+}
+#toomyText{
+  font-size:13px;
+  margin-top:8px;
+}
+
+/* GAME */
+#gameBoard{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  max-width:300px;
+  margin-top:20px;
+}
+.cell{
+  background:white;
+  height:90px;
+  border-radius:18px;
+  font-size:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.result{font-size:22px;margin-top:20px}
+</style>
+</head>
+
+<body>
+
+<!-- 🐶 TOOMY -->
+<div id="toomy">
+  <img src="https://i.imgur.com/1X6RZQp.png">
+  <div id="toomyText">Hi! I’m Toomy 🐶</div>
+</div>
+
+<!-- PASSWORD -->
+<section id="pass" class="active">
+  <h2>Private Surprise 🔐</h2>
+  <input type="password" id="pw" placeholder="Password">
+  <button onclick="check()">Unlock</button>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <h2>Hello 🌷</h2>
+  <p>I don’t have your photo,<br>so I made this 🙂</p>
+  <button onclick="next('gameIntro')">Continue</button>
+</section>
+
+<!-- GAME INTRO -->
+<section id="gameIntro">
+  <h2>Play XO 🎮</h2>
+  <p>You vs Toomy 🐶</p>
+  <button onclick="startGame()">Start</button>
+</section>
+
+<!-- GAME -->
+<section id="game">
+  <h2>Tic Tac Toe</h2>
+  <div id="gameBoard"></div>
+  <div class="result" id="result"></div>
+</section>
+
+<!-- AFTER GAME -->
+<section id="afterGame">
+  <h2>🙂</h2>
+  <p style="font-size:20px;margin-top:20px;">
+    It took me <b>2 days</b> to make this
+  </p>
+  <button onclick="next('feedback')">Leave feedback</button>
+</section>
+
+<!-- FEEDBACK -->
+<section id="feedback">
+  <h2>Your Feedback 💬</h2>
+  <p>This message is private.</p>
+  <textarea id="fbText" rows="4"
+    placeholder="Write anything you feel…"></textarea>
+  <button onclick="sendFeedback()">Send</button>
+</section>
+
+<script>
+/* CONFIG */
+const PASSWORD = "vasu";
+const GITHUB_USER = "jainvasu944-commits";
+const REPO = "feedback-box";
+
+/* TOOMY */
+const toomyText = document.getElementById("toomyText");
+function say(msg){toomyText.innerText = msg}
+
+/* NAV */
+function next(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* PASSWORD */
+function check(){
+  if(pw.value === PASSWORD){
+    say("Welcome! 🐶");
+    next("intro");
+  }else{
+    say("Oops, try again 😅");
+  }
+}
+
+/* GAME */
+let board=[],cells=[],over=false;
+function startGame(){
+  next("game");
+  say("Your turn ✨");
+  board=["","","","","","","","",""];
+  over=false;
+  gameBoard.innerHTML="";
+  result.innerText="";
+  for(let i=0;i<9;i++){
+    let c=document.createElement("div");
+    c.className="cell";
+    c.onclick=()=>move(i,c);
+    gameBoard.appendChild(c);
+  }
+  cells=document.querySelectorAll(".cell");
+}
+function move(i,c){
+  if(board[i]||over) return;
+  board[i]="X"; c.innerText="X";
+  if(win("X")) return endGame("You Win 🎉");
+  if(board.every(v=>v)) return endGame("Draw 🙂");
+  setTimeout(bot,400);
+}
+function bot(){
+  let m=best();
+  board[m]="O"; cells[m].innerText="O";
+  if(win("O")) endGame("Toomy Wins 🐶");
+}
+function best(){
+  const w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(let c of w){
+    let v=c.map(i=>board[i]);
+    if(v.filter(x=>x==="O").length==2&&v.includes(""))return c[v.indexOf("")];
+  }
+  for(let c of w){
+    let v=c.map(i=>board[i]);
+    if(v.filter(x=>x==="X").length==2&&v.includes(""))return c[v.indexOf("")];
+  }
+  if(board[4]==="")return 4;
+  return board.findIndex(v=>v==="");
+}
+function win(p){
+  return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+  .some(c=>c.every(i=>board[i]==p));
+}
+function endGame(msg){
+  over=true;
+  result.innerText=msg;
+  say("Good game 😊");
+  setTimeout(()=>next("afterGame"),1500);
+}
+
+/* FEEDBACK → PRIVATE DASHBOARD */
+function sendFeedback(){
+  const text = fbText.value.trim();
+  if(!text){
+    say("Write something first 🙂");
+    return;
+  }
+
+  say("Thank you! I sent it safely 🐾");
+
+  const body = encodeURIComponent(text);
+  const url =
+    `https://github.com/${GITHUB_USER}/${REPO}/issues/new?template=feedback.yml&body=${body}`;
+
+  window.open(url,"_blank");
+}
+</script>
+
+</body>
+</html>
